@@ -20,7 +20,16 @@ def conf_matrix(y_pred, y_true, num_class):
     M : Confusion matrix as a numpy array with dimensions (num_class, num_class)
     """
     # Your code here. We ask that you not use an external library like sklearn to create the confusion matrix and code this function manually
-    return
+    # Create a confusion matrix of size (10x10) for FMNIST.
+    M = np.zeros((num_class, num_class))
+    for i in range(len(y_true)):
+        # iterate through each prediction, true.
+        actual = y_true[i]
+        predicted = y_pred[i]
+        # Update the element in the confusion matrix.
+        M[int(actual)][int(predicted)] += 1
+        
+    return M
 
 def get_model(name, params):
     """
@@ -35,16 +44,19 @@ def get_model(name, params):
     if name == "KNN":
         k = params # Note that the expected parameters have already been extracted here
         # Define KNN model using sklearn KNeighborsClassifier object 
+        model = KNeighborsClassifier(n_neighbors=k)
         # Note: you should include n_neighbors=k as an argument when initializing the model
     
     elif name == "SVM":
         rand_state, prob = params # Note that the expected parameters have already been extracted here
         # Define SVM model using sklearn SVC object
+        model = SVC(random_state=rand_state, probability=prob)
         # Note: you should include random_state=rand_state and probability=prob as arguments when initializing the model
     
     elif name == "MLP":
         hl_sizes, rand_state, act_func = params # Note that the expected parameters have already been extracted here
         # Define MLP model using sklearn MLPClassifier object
+        model = MLPClassifier(hidden_layer_sizes=hl_sizes, random_state=rand_state, activation=act_func)
         # Note: you should include hidden_layer_sizes=hl_sizes, random_state=rand_state, and activation=act_func when initializing the model
 
     else:
@@ -72,16 +84,17 @@ def get_model_results(model_name, params, train_data, train_labels, test_data, t
     model = get_model(model_name, params)
 
     # 2. Train the model using the training sets 
-
+    model.fit(train_data, train_labels)
     # 3. Predict the response for test dataset
-   
+    predictions = model.predict(test_data)
     # 4. Model Accuracy, how often is the classifier correct? You may use metrics.accuracy_score(...)
-
+    acc = metrics.accuracy_score(test_labels, predictions)
     # 5. Calculate the confusion matrix by using the completed the function above 
-
+    conf_mat = conf_matrix(predictions,test_labels,num_class)
     # 6. Compute the AUROC score. You may use metrics.roc_auc_score(...)
-
-    acc, conf_mat, auc_scor = None, None, None # DELETE THIS LINE ONCE YOU HAVE CODED YOUR RESULTS 
+    probabilities = model.predict_proba(test_data)
+    auc_scor = metrics.roc_auc_score(test_labels, probabilities, multi_class='ovr')
+    
     return acc, conf_mat, auc_scor
 
 
